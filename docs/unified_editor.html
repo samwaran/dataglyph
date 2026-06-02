@@ -1,0 +1,400 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Dataglyph | Advanced Data Visualization</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary": "#4ae176",
+                    "on-primary-fixed-variant": "#5516be",
+                    "surface-container-lowest": "#060e20",
+                    "on-primary": "#3c0091",
+                    "error-container": "#93000a",
+                    "on-error-container": "#ffdad6",
+                    "surface-container-highest": "#2d3449",
+                    "on-secondary": "#003640",
+                    "error": "#ffb4ab",
+                    "surface-bright": "#31394d",
+                    "surface": "#0b1326",
+                    "on-error": "#690005",
+                    "background": "#0b1326",
+                    "surface-variant": "#2d3449",
+                    "on-surface-variant": "#cbc3d7",
+                    "on-primary-fixed": "#23005c",
+                    "on-surface": "#dae2fd",
+                    "secondary-fixed-dim": "#4cd7f6",
+                    "on-background": "#dae2fd",
+                    "inverse-primary": "#6d3bd7",
+                    "primary-fixed-dim": "#d0bcff",
+                    "secondary-fixed": "#acedff",
+                    "inverse-surface": "#dae2fd",
+                    "on-secondary-fixed-variant": "#004e5c",
+                    "surface-dim": "#0b1326",
+                    "surface-container-high": "#222a3d",
+                    "surface-tint": "#d0bcff",
+                    "on-tertiary-fixed-variant": "#005321",
+                    "on-tertiary-fixed": "#002109",
+                    "tertiary-fixed": "#6bff8f",
+                    "secondary-container": "#03b5d3",
+                    "tertiary-fixed-dim": "#4ae176",
+                    "on-secondary-container": "#00424e",
+                    "on-primary-container": "#340080",
+                    "outline": "#958ea0",
+                    "secondary": "#4cd7f6",
+                    "primary": "#d0bcff",
+                    "on-tertiary-container": "#003111",
+                    "outline-variant": "#494454",
+                    "on-tertiary": "#003915",
+                    "inverse-on-surface": "#283044",
+                    "surface-container-low": "#131b2e",
+                    "surface-container": "#171f33",
+                    "tertiary-container": "#00a74b",
+                    "on-secondary-fixed": "#001f26",
+                    "primary-fixed": "#e9ddff",
+                    "primary-container": "#a078ff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "base": "4px",
+                    "lg": "40px",
+                    "xl": "64px",
+                    "xs": "8px",
+                    "sm": "16px",
+                    "margin": "32px",
+                    "md": "24px",
+                    "gutter": "20px"
+            },
+            "fontFamily": {
+                    "body-md": ["Hanken Grotesk"],
+                    "data-value": ["JetBrains Mono"],
+                    "headline-md": ["Hanken Grotesk"],
+                    "headline-lg": ["Hanken Grotesk"],
+                    "data-label": ["JetBrains Mono"],
+                    "headline-lg-mobile": ["Hanken Grotesk"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "data-value": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "data-label": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        html.light .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            border-color: rgba(0, 0, 0, 0.05);
+        }
+        .neon-path {
+            filter: drop-shadow(0 0 4px rgba(76, 215, 246, 0.6)) drop-shadow(0 0 12px rgba(208, 188, 255, 0.4));
+        }
+        html.light .neon-path {
+            filter: drop-shadow(0 0 4px rgba(99, 14, 212, 0.3)) drop-shadow(0 0 12px rgba(124, 58, 237, 0.2));
+        }
+        .data-point-glow {
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8));
+        }
+        html.light .data-point-glow {
+            filter: drop-shadow(0 0 4px rgba(99, 14, 212, 0.4));
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(208, 188, 255, 0.1);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(208, 188, 255, 0.3);
+        }
+        html.light .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(99, 14, 212, 0.1);
+        }
+        html.light .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 14, 212, 0.2);
+        }
+        input:focus {
+            outline: none;
+            border-color: #8b5cf6 !important;
+            box-shadow: 0 0 0 1px #8b5cf6 !important;
+        }
+        html.light input:focus {
+            border-color: #630ed4 !important;
+            box-shadow: 0 0 0 1px #630ed4 !important;
+        }
+        html.light body {
+            background-color: #faf8ff;
+            color: #131b2e;
+        }
+        html.light body {
+            font-family: "Geist", system-ui, -apple-system, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md selection:bg-primary-container selection:text-on-primary-container overflow-hidden h-screen flex flex-col dark">
+<main class="flex-grow flex h-screen overflow-hidden">
+<!-- Central Chart Canvas -->
+<section class="flex-grow p-gutter md:p-margin bg-background relative overflow-hidden flex flex-col">
+<div class="flex-grow glass-panel dark rounded-xl p-xl flex flex-col relative">
+<!-- Chart Preview Label -->
+<div class="text-[10px] font-data-label text-outline-variant uppercase tracking-[0.2em] mb-xs">Chart Preview</div>
+<!-- Chart Tools -->
+<div class="absolute right-xl top-xl flex gap-xs">
+<button class="p-xs rounded-lg border border-white/5 hover:bg-white/5 text-outline-variant transition-colors" title="Toggle grid"><span class="material-symbols-outlined text-lg">grid_view</span></button>
+<button class="p-xs rounded-lg border border-white/5 hover:bg-white/5 text-outline-variant transition-colors" title="Fullscreen"><span class="material-symbols-outlined text-lg">fullscreen</span></button>
+</div>
+<!-- Main Chart Area -->
+<div class="flex-grow flex flex-col items-center justify-center relative">
+<!-- Chart Title & Legend -->
+<div class="text-center mb-xl">
+<h2 class="text-headline-lg font-headline-lg text-on-background mb-md">Chart Title</h2>
+<div class="inline-flex items-center gap-sm px-sm py-1.5 rounded-full bg-primary/10 border border-primary/20">
+<span class="w-3 h-1 rounded-full bg-primary shadow-[0_0_8px_rgba(208,188,255,0.8)]"></span>
+<span class="text-data-label font-data-label text-primary">Sample Data</span>
+</div>
+</div>
+<!-- Chart Grid and Visualization -->
+<div class="w-full h-full max-h-[500px] relative">
+<!-- Y-Axis -->
+<div class="absolute -left-12 inset-y-0 flex flex-col justify-between text-data-value text-outline-variant py-4">
+<span class="">85</span><span class="">80</span><span class="">75</span><span class="">70</span><span class="">65</span><span class="">60</span><span class="">55</span>
+</div>
+<div class="absolute -left-20 top-1/2 -translate-y-1/2 -rotate-90 text-[10px] font-data-label text-outline-variant uppercase tracking-widest">
+                            Y-Axis
+                        </div>
+<!-- Grid Lines Background -->
+<div class="absolute inset-0 border-l border-b border-white/10">
+<div class="h-full w-full opacity-10" style="background-image: linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 20% 16.66%;"></div>
+</div>
+<!-- SVG Line Chart -->
+<svg class="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 1000 500">
+<defs>
+<linearGradient id="line-grad" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="#8b5cf6"></stop>
+<stop offset="50%" stop-color="#3b82f6"></stop>
+<stop offset="100%" stop-color="#06b6d4"></stop>
+</linearGradient>
+</defs>
+<path class="neon-path dark" d="M 50 350 L 250 420 L 450 150 L 700 120 L 950 450" fill="none" stroke="url(#line-grad)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"></path>
+<!-- Glowing Points -->
+<circle class="data-point-glow dark" cx="50" cy="350" fill="#fff" r="6"></circle>
+<circle class="data-point-glow dark" cx="250" cy="420" fill="#fff" r="6"></circle>
+<circle class="data-point-glow dark" cx="450" cy="150" fill="#fff" r="6"></circle>
+<circle class="data-point-glow dark" cx="700" cy="120" fill="#fff" r="6"></circle>
+<circle class="data-point-glow dark" cx="950" cy="450" fill="#fff" r="6"></circle>
+</svg>
+<!-- X-Axis Labels -->
+<div class="absolute -bottom-10 inset-x-0 flex justify-between px-xs text-data-value text-outline-variant">
+<span class="w-1/5 text-center">January</span>
+<span class="w-1/5 text-center">February</span>
+<span class="w-1/5 text-center">March</span>
+<span class="w-1/5 text-center">April</span>
+<span class="w-1/5 text-center">May</span>
+</div>
+<div class="absolute -bottom-20 left-1/2 -translate-x-1/2 text-[10px] font-data-label text-outline-variant uppercase tracking-widest">
+                            X-Axis
+                        </div>
+</div>
+</div>
+<!-- Footer Status -->
+<div class="mt-xl flex items-center gap-sm text-[10px] font-data-label text-outline-variant">
+<span class="flex items-center gap-xs">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+                        Auto-saved
+                    </span>
+<span class="opacity-30">|</span>
+<span class="">All changes saved</span>
+</div>
+</div>
+</section>
+<!-- Right Side Editor Sidebar -->
+<aside class="w-[360px] bg-surface-container-low border-l border-white/10 flex flex-col transition-all duration-300 relative"><button id="sidebar-collapse-btn" class="absolute -left-3 top-20 z-[60] bg-surface-container-high border border-white/10 rounded-full p-1 text-primary hover:text-white hover:bg-primary transition-all shadow-lg">
+  <span class="material-symbols-outlined text-sm flex items-center justify-center">chevron_right</span>
+</button>
+<!-- Tabs -->
+<div class="flex border-b border-white/10">
+<button class="flex-1 py-4 text-data-label font-bold text-primary border-b-2 border-primary">Data</button>
+<button class="flex-1 py-4 text-data-label text-outline-variant hover:text-on-surface transition-colors">Style</button>
+</div>
+<!-- Scrollable Settings -->
+<div class="flex-grow overflow-y-auto p-md custom-scrollbar space-y-lg">
+<!-- Chart Settings Section -->
+<section>
+<h3 class="text-data-label font-bold text-primary mb-sm">Chart Settings</h3>
+<div class="space-y-md">
+<div class="space-y-xs">
+<label class="text-[11px] text-outline-variant uppercase tracking-wider">Chart Title</label>
+<input class="w-full bg-surface-container-high border border-white/5 rounded-lg px-sm py-2 text-data-label" type="text" value="Chart Title">
+</div>
+<div class="space-y-xs">
+<label class="text-[11px] text-outline-variant uppercase tracking-wider">X-Axis Label</label>
+<input class="w-full bg-surface-container-high border border-white/5 rounded-lg px-sm py-2 text-data-label" type="text" value="X-Axis">
+</div>
+<div class="space-y-xs">
+<label class="text-[11px] text-outline-variant uppercase tracking-wider">Y-Axis Label</label>
+<input class="w-full bg-surface-container-high border border-white/5 rounded-lg px-sm py-2 text-data-label" type="text" value="Y-Axis">
+</div>
+</div>
+</section>
+<!-- Data Points Section -->
+<section>
+<h3 class="text-data-label font-bold text-primary mb-sm">Data Points</h3>
+<div class="space-y-xs">
+<!-- Data Row Template -->
+<div class="flex gap-2">
+<div class="flex-1 flex items-center gap-2 bg-surface-container-high border border-white/5 rounded-lg px-2 py-1.5">
+<span class="material-symbols-outlined text-outline-variant text-sm cursor-grab">drag_indicator</span>
+<input class="w-full bg-transparent border-none p-0 text-data-label focus:ring-0" type="text" value="January">
+</div>
+<div class="w-20 bg-surface-container-high border border-white/5 rounded-lg px-2 py-1.5">
+<input class="w-full bg-transparent border-none p-0 text-data-label text-right focus:ring-0" type="text" value="65">
+</div>
+<button class="p-2 text-outline-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-sm">delete</span></button>
+</div>
+<div class="flex gap-2">
+<div class="flex-1 flex items-center gap-2 bg-surface-container-high border border-white/5 rounded-lg px-2 py-1.5">
+<span class="material-symbols-outlined text-outline-variant text-sm cursor-grab">drag_indicator</span>
+<input class="w-full bg-transparent border-none p-0 text-data-label focus:ring-0" type="text" value="February">
+</div>
+<div class="w-20 bg-surface-container-high border border-white/5 rounded-lg px-2 py-1.5">
+<input class="w-full bg-transparent border-none p-0 text-data-label text-right focus:ring-0" type="text" value="59">
+</div>
+<button class="p-2 text-outline-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-sm">delete</span></button>
+</div>
+<div class="flex gap-2">
+<div class="flex-1 flex items-center gap-2 bg-surface-container-high border border-white/5 rounded-lg px-2 py-1.5">
+<span class="material-symbols-outlined text-outline-variant text-sm cursor-grab">drag_indicator</span>
+<input class="w-full bg-transparent border-none p-0 text-data-label focus:ring-0" type="text" value="March">
+</div>
+<div class="w-20 bg-surface-container-high border border-white/5 rounded-lg px-2 py-1.5">
+<input class="w-full bg-transparent border-none p-0 text-data-label text-right focus:ring-0" type="text" value="80">
+</div>
+<button class="p-2 text-outline-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-sm">delete</span></button>
+</div>
+</div>
+<button class="w-full mt-sm py-2 rounded-lg border border-dashed border-white/10 text-data-label text-outline-variant hover:border-primary/50 hover:text-primary transition-all flex justify-center items-center gap-xs">
+<span class="material-symbols-outlined text-sm">add</span> Add Data Point
+                    </button>
+</section>
+<!-- Quick Style Section -->
+<section>
+<h3 class="text-data-label font-bold text-primary mb-sm">Quick Style</h3>
+<div class="space-y-md">
+<div class="space-y-xs">
+<span class="text-[11px] text-outline-variant uppercase tracking-wider">Primary Color</span>
+<div class="flex gap-2">
+<button class="w-8 h-8 rounded-lg bg-primary border-2 border-white ring-2 ring-primary/50"></button>
+<button class="w-8 h-8 rounded-lg bg-[#3b82f6] hover:scale-105 transition-transform"></button>
+<button class="w-8 h-8 rounded-lg bg-[#06b6d4] hover:scale-105 transition-transform"></button>
+<button class="w-8 h-8 rounded-lg bg-[#10b981] hover:scale-105 transition-transform"></button>
+<button class="w-8 h-8 rounded-lg bg-[#f59e0b] hover:scale-105 transition-transform"></button>
+<button class="w-8 h-8 rounded-lg bg-[#ef4444] hover:scale-105 transition-transform"></button>
+</div>
+</div>
+<div class="space-y-xs">
+<span class="text-[11px] text-outline-variant uppercase tracking-wider">Grid &amp; Axes</span>
+<div class="grid grid-cols-4 gap-2">
+<button class="p-2 rounded bg-primary/20 border border-primary text-primary"><span class="material-symbols-outlined">grid_on</span></button>
+<button class="p-2 rounded bg-surface-container-high border border-white/5 text-outline-variant"><span class="material-symbols-outlined">grid_off</span></button>
+<button class="p-2 rounded bg-surface-container-high border border-white/5 text-outline-variant"><span class="material-symbols-outlined">border_left</span></button>
+<button class="p-2 rounded bg-surface-container-high border border-white/5 text-outline-variant"><span class="material-symbols-outlined">border_bottom</span></button>
+</div>
+</div>
+<div class="space-y-xs">
+<span class="text-[11px] text-outline-variant uppercase tracking-wider">Theme</span>
+<div class="flex gap-3 flex-wrap pb-2">
+<button class="w-8 h-8 rounded-full border-2 border-primary bg-background"></button>
+<button class="w-8 h-8 rounded-full border border-white/5 bg-slate-900"></button>
+<button class="w-8 h-8 rounded-full border border-white/5 bg-cyan-950"></button>
+<button class="w-8 h-8 rounded-full border border-white/5 bg-zinc-900"></button>
+</div>
+</div>
+<div class="pt-sm space-y-md">
+<div class="flex items-center justify-between"><span class="text-data-label text-on-surface">Legend Position</span>
+<select class="bg-surface-container-high border border-white/5 rounded px-2 py-1 text-xs text-on-surface focus:border-primary outline-none">
+  <option>Top</option>
+  <option>Bottom</option>
+  <option>Left</option>
+  <option>Right</option>
+</select></div>
+<div class="flex items-center justify-between">
+<span class="text-data-label">Show Grid Lines</span>
+<div class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox">
+<div class="w-9 h-5 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</aside>
+</main>
+<!-- Background Glow Elements -->
+<div class="fixed inset-0 pointer-events-none z-[-1] overflow-hidden opacity-30">
+<div class="absolute top-[-10%] right-[-5%] w-[40vw] h-[40vw] rounded-full bg-primary/20 blur-[120px]"></div>
+<div class="absolute bottom-[-10%] left-[-5%] w-[30vw] h-[30vw] rounded-full bg-secondary/10 blur-[100px]"></div>
+</div>
+
+
+<script>
+  const sidebar = document.querySelector('aside.w-\\[360px\\].bg-surface-container-low');
+  const btn = document.getElementById('sidebar-collapse-btn');
+  const icon = btn.querySelector('.material-symbols-outlined');
+  const content = sidebar.querySelectorAll(':scope > div:not(#sidebar-collapse-btn)');
+
+  btn.addEventListener('click', () => {
+    const isCollapsed = sidebar.classList.contains('w-[40px]');
+    
+    if (isCollapsed) {
+      sidebar.classList.remove('w-[40px]');
+      sidebar.classList.add('w-[360px]');
+      icon.textContent = 'chevron_right';
+      content.forEach(el => el.classList.remove('hidden'));
+    } else {
+      sidebar.classList.remove('w-[360px]');
+      sidebar.classList.add('w-[40px]');
+      icon.textContent = 'chevron_left';
+      content.forEach(el => el.classList.add('hidden'));
+    }
+  });
+
+  // Listen for theme changes from parent window
+  window.addEventListener('message', (event) => {
+    if (event.data.type === 'THEME_CHANGE') {
+      const html = document.documentElement;
+      if (event.data.isDark) {
+        html.classList.remove('light');
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+        html.classList.add('light');
+      }
+    }
+  });
+</script>
+
+</body></html>

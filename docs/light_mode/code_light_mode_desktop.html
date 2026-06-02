@@ -1,0 +1,396 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Dataglyph | Advanced Data Visualization</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Space+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "primary-fixed": "#eaddff",
+                "on-tertiary-fixed": "#341100",
+                "tertiary": "#843700",
+                "surface-container-high": "#e2e7ff",
+                "secondary": "#00687a",
+                "error": "#ba1a1a",
+                "on-primary": "#ffffff",
+                "background": "#faf8ff",
+                "on-surface-variant": "#4a4455",
+                "inverse-on-surface": "#eef0ff",
+                "on-tertiary-fixed-variant": "#783200",
+                "on-error-container": "#93000a",
+                "on-primary-fixed": "#25005a",
+                "surface-container-lowest": "#ffffff",
+                "primary-container": "#7c3aed",
+                "surface": "#faf8ff",
+                "secondary-fixed-dim": "#4cd7f6",
+                "on-tertiary-container": "#ffdecf",
+                "on-tertiary": "#ffffff",
+                "outline": "#7b7487",
+                "surface-variant": "#dae2fd",
+                "tertiary-fixed-dim": "#ffb690",
+                "surface-container-low": "#f2f3ff",
+                "surface-container": "#eaedff",
+                "tertiary-container": "#aa4900",
+                "on-primary-fixed-variant": "#5a00c6",
+                "surface-tint": "#732ee4",
+                "secondary-fixed": "#acedff",
+                "on-background": "#131b2e",
+                "inverse-surface": "#283044",
+                "error-container": "#ffdad6",
+                "outline-variant": "#ccc3d8",
+                "primary-fixed-dim": "#d2bbff",
+                "on-secondary-container": "#006172",
+                "secondary-container": "#57dffe",
+                "inverse-primary": "#d2bbff",
+                "surface-bright": "#faf8ff",
+                "on-secondary-fixed-variant": "#004e5c",
+                "on-primary-container": "#ede0ff",
+                "on-error": "#ffffff",
+                "tertiary-fixed": "#ffdbca",
+                "on-surface": "#131b2e",
+                "on-secondary-fixed": "#001f26",
+                "on-secondary": "#ffffff",
+                "surface-dim": "#d2d9f4",
+                "primary": "#630ed4",
+                "surface-container-highest": "#dae2fd"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+        },
+        "spacing": {
+                "xs": "4px",
+                "container-max": "1280px",
+                "sm": "8px",
+                "base": "4px",
+                "xl": "48px",
+                "lg": "24px",
+                "gutter": "24px",
+                "md": "16px"
+        },
+        "fontFamily": {
+                "body-sm": ["Geist"],
+                "button": ["Geist"],
+                "label-mono": ["Space Mono"],
+                "headline-lg-mobile": ["Geist"],
+                "headline-xl": ["Geist"],
+                "body-md": ["Geist"],
+                "headline-lg": ["Geist"]
+        },
+        "fontSize": {
+                "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                "button": ["14px", {"lineHeight": "20px", "fontWeight": "600"}],
+                "label-mono": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                "headline-xl": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+        }
+      },
+    },
+  }
+</script>
+<style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        .neon-path {
+            filter: drop-shadow(0 0 4px rgba(99, 14, 212, 0.3)) drop-shadow(0 0 12px rgba(124, 58, 237, 0.2));
+        }
+        .data-point-glow {
+            filter: drop-shadow(0 0 4px rgba(99, 14, 212, 0.4));
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(99, 14, 212, 0.1);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 14, 212, 0.2);
+        }
+        input:focus {
+            outline: none;
+            border-color: #630ed4 !important;
+            box-shadow: 0 0 0 1px #630ed4 !important;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary-container overflow-hidden h-screen flex flex-col">
+<!-- Top Navigation Bar -->
+<header class="flex justify-between items-center w-full px-lg py-base h-16 bg-surface/80 backdrop-blur-md border-b border-outline-variant z-50 fixed top-0 left-0 right-0">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">dataset</span>
+<h1 class="text-headline-lg font-headline-lg text-on-surface">Dataglyph</h1>
+<span class="px-2 py-0.5 rounded border border-outline-variant text-[10px] font-label-mono text-outline uppercase tracking-widest bg-surface-container">v1.0 Stable</span>
+</div>
+<div class="hidden md:flex items-center gap-md">
+<div class="flex items-center gap-sm p-1 rounded-xl bg-surface-container-low">
+<button class="px-sm py-xs text-button font-button text-on-surface-variant hover:text-on-surface transition-colors duration-200 hover:bg-surface-container-high rounded-lg flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm">download</span> Export PNG
+                </button>
+<button class="px-sm py-xs text-button font-button text-on-surface-variant hover:text-on-surface transition-colors duration-200 hover:bg-surface-container-high rounded-lg flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm">download</span> Export JPG
+                </button>
+</div>
+<div class="h-6 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-sm">
+<select class="bg-surface-container-low border border-outline-variant rounded-lg text-button px-sm py-xs outline-none appearance-none cursor-pointer text-on-surface">
+<option>Line Chart</option>
+<option>Bar Graph</option>
+<option>Scatter Plot</option>
+</select>
+<button class="bg-primary text-on-primary px-md py-xs rounded-lg font-button flex items-center gap-xs hover:opacity-90 transition-all active:scale-95">
+<span class="material-symbols-outlined text-sm">refresh</span> Update Chart
+                </button>
+<button class="p-xs hover:bg-surface-container-high text-on-surface-variant transition-colors rounded-lg flex items-center gap-xs px-sm py-xs border border-outline-variant bg-surface-container-low">
+<span class="material-symbols-outlined text-sm">share</span>
+<span class="text-button font-button">Share</span>
+</button>
+<button class="p-xs hover:bg-surface-container-high text-on-surface-variant transition-colors rounded-lg">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex-grow flex pt-16 h-screen overflow-hidden">
+<!-- Central Chart Canvas -->
+<section class="flex-grow p-gutter md:p-lg bg-surface-container-lowest relative overflow-hidden flex flex-col">
+<div class="flex-grow glass-panel rounded-xl p-xl flex flex-col relative shadow-sm">
+<!-- Chart Preview Label -->
+<div class="text-[10px] font-label-mono text-outline uppercase tracking-[0.2em] mb-xs">Chart Preview</div>
+<!-- Chart Tools -->
+<div class="absolute right-xl top-xl flex gap-xs">
+<button class="p-xs rounded-lg border border-outline-variant hover:bg-surface-container-high text-on-surface-variant transition-colors"><span class="material-symbols-outlined text-lg">light_mode</span></button>
+<button class="p-xs rounded-lg border border-outline-variant hover:bg-surface-container-high text-on-surface-variant transition-colors"><span class="material-symbols-outlined text-lg">grid_view</span></button>
+<button class="p-xs rounded-lg border border-outline-variant hover:bg-surface-container-high text-on-surface-variant transition-colors"><span class="material-symbols-outlined text-lg">fullscreen</span></button>
+</div>
+<!-- Main Chart Area -->
+<div class="flex-grow flex flex-col items-center justify-center relative">
+<!-- Chart Title & Legend -->
+<div class="text-center mb-xl">
+<h2 class="text-headline-lg font-headline-lg text-on-surface mb-md">Chart Title</h2>
+<div class="inline-flex items-center gap-sm px-sm py-1.5 rounded-full bg-primary/10 border border-primary/20">
+<span class="w-3 h-1 rounded-full bg-primary shadow-[0_0_8px_rgba(99,14,212,0.4)]"></span>
+<span class="text-button font-button text-primary">Sample Data</span>
+</div>
+</div>
+<!-- Chart Grid and Visualization -->
+<div class="w-full h-full max-h-[500px] relative">
+<!-- Y-Axis -->
+<div class="absolute -left-12 inset-y-0 flex flex-col justify-between text-label-mono text-on-surface-variant py-4">
+<span class="">85</span><span class="">80</span><span class="">75</span><span class="">70</span><span class="">65</span><span class="">60</span><span class="">55</span>
+</div>
+<div class="absolute -left-20 top-1/2 -translate-y-1/2 -rotate-90 text-[10px] font-label-mono text-outline uppercase tracking-widest">
+                            Y-Axis
+                        </div>
+<!-- Grid Lines Background -->
+<div class="absolute inset-0 border-l border-b border-outline-variant">
+<div class="h-full w-full opacity-5" style="background-image: linear-gradient(rgba(0,0,0,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.2) 1px, transparent 1px); background-size: 20% 16.66%;"></div>
+</div>
+<!-- SVG Line Chart -->
+<svg class="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 1000 500">
+<defs>
+<linearGradient id="line-grad" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="#630ed4"></stop>
+<stop offset="50%" stop-color="#7c3aed"></stop>
+<stop offset="100%" stop-color="#00687a"></stop>
+</linearGradient>
+</defs>
+<path class="neon-path" d="M 50 350 L 250 420 L 450 150 L 700 120 L 950 450" fill="none" stroke="url(#line-grad)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"></path>
+<!-- Glowing Points -->
+<circle class="data-point-glow" cx="50" cy="350" fill="#630ed4" r="6" stroke="#fff" stroke-width="2"></circle>
+<circle class="data-point-glow" cx="250" cy="420" fill="#630ed4" r="6" stroke="#fff" stroke-width="2"></circle>
+<circle class="data-point-glow" cx="450" cy="150" fill="#630ed4" r="6" stroke="#fff" stroke-width="2"></circle>
+<circle class="data-point-glow" cx="700" cy="120" fill="#630ed4" r="6" stroke="#fff" stroke-width="2"></circle>
+<circle class="data-point-glow" cx="950" cy="450" fill="#630ed4" r="6" stroke="#fff" stroke-width="2"></circle>
+</svg>
+<!-- X-Axis Labels -->
+<div class="absolute -bottom-10 inset-x-0 flex justify-between px-xs text-label-mono text-on-surface-variant">
+<span class="w-1/5 text-center">January</span>
+<span class="w-1/5 text-center">February</span>
+<span class="w-1/5 text-center">March</span>
+<span class="w-1/5 text-center">April</span>
+<span class="w-1/5 text-center">May</span>
+</div>
+<div class="absolute -bottom-20 left-1/2 -translate-x-1/2 text-[10px] font-label-mono text-outline uppercase tracking-widest">
+                            X-Axis
+                        </div>
+</div>
+</div>
+<!-- Footer Status -->
+<div class="mt-xl flex items-center gap-sm text-[10px] font-label-mono text-on-surface-variant">
+<span class="flex items-center gap-xs">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+                        Auto-saved
+                    </span>
+<span class="opacity-30">|</span>
+<span class="">All changes saved</span>
+</div>
+</div>
+</section>
+<!-- Right Side Editor Sidebar -->
+<aside class="w-[360px] bg-surface-container-low border-l border-outline-variant flex flex-col transition-all duration-300 relative shadow-lg">
+<button class="absolute -left-3 top-20 z-[60] bg-surface-container-high border border-outline-variant rounded-full p-1 text-primary hover:text-white hover:bg-primary transition-all shadow-md" id="sidebar-collapse-btn">
+<span class="material-symbols-outlined text-sm flex items-center justify-center">chevron_right</span>
+</button>
+<!-- Tabs -->
+<div class="flex border-b border-outline-variant">
+<button class="flex-1 py-4 text-button font-bold text-primary border-b-2 border-primary">Data</button>
+<button class="flex-1 py-4 text-button text-on-surface-variant hover:text-on-surface transition-colors">Style</button>
+</div>
+<!-- Scrollable Settings -->
+<div class="flex-grow overflow-y-auto p-md custom-scrollbar space-y-lg">
+<!-- Chart Settings Section -->
+<section>
+<h3 class="text-button font-bold text-primary mb-sm">Chart Settings</h3>
+<div class="space-y-md">
+<div class="space-y-xs">
+<label class="text-[11px] text-on-surface-variant uppercase tracking-wider font-label-mono">Chart Title</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-sm py-2 text-button text-on-surface" type="text" value="Chart Title">
+</div>
+<div class="space-y-xs">
+<label class="text-[11px] text-on-surface-variant uppercase tracking-wider font-label-mono">X-Axis Label</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-sm py-2 text-button text-on-surface" type="text" value="X-Axis">
+</div>
+<div class="space-y-xs">
+<label class="text-[11px] text-on-surface-variant uppercase tracking-wider font-label-mono">Y-Axis Label</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-sm py-2 text-button text-on-surface" type="text" value="Y-Axis">
+</div>
+</div>
+</section>
+<!-- Data Points Section -->
+<section>
+<h3 class="text-button font-bold text-primary mb-sm">Data Points</h3>
+<div class="space-y-xs">
+<!-- Data Row Template -->
+<div class="flex gap-2">
+<div class="flex-1 flex items-center gap-2 bg-surface-container-lowest border border-outline-variant rounded-lg px-2 py-1.5">
+<span class="material-symbols-outlined text-on-surface-variant text-sm cursor-grab">drag_indicator</span>
+<input class="w-full bg-transparent border-none p-0 text-button focus:ring-0 text-on-surface" type="text" value="January">
+</div>
+<div class="w-20 bg-surface-container-lowest border border-outline-variant rounded-lg px-2 py-1.5">
+<input class="w-full bg-transparent border-none p-0 text-button text-right focus:ring-0 text-on-surface" type="text" value="65">
+</div>
+<button class="p-2 text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-sm">delete</span></button>
+</div>
+<div class="flex gap-2">
+<div class="flex-1 flex items-center gap-2 bg-surface-container-lowest border border-outline-variant rounded-lg px-2 py-1.5">
+<span class="material-symbols-outlined text-on-surface-variant text-sm cursor-grab">drag_indicator</span>
+<input class="w-full bg-transparent border-none p-0 text-button focus:ring-0 text-on-surface" type="text" value="February">
+</div>
+<div class="w-20 bg-surface-container-lowest border border-outline-variant rounded-lg px-2 py-1.5">
+<input class="w-full bg-transparent border-none p-0 text-button text-right focus:ring-0 text-on-surface" type="text" value="59">
+</div>
+<button class="p-2 text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-sm">delete</span></button>
+</div>
+<div class="flex gap-2">
+<div class="flex-1 flex items-center gap-2 bg-surface-container-lowest border border-outline-variant rounded-lg px-2 py-1.5">
+<span class="material-symbols-outlined text-on-surface-variant text-sm cursor-grab">drag_indicator</span>
+<input class="w-full bg-transparent border-none p-0 text-button focus:ring-0 text-on-surface" type="text" value="March">
+</div>
+<div class="w-20 bg-surface-container-lowest border border-outline-variant rounded-lg px-2 py-1.5">
+<input class="w-full bg-transparent border-none p-0 text-button text-right focus:ring-0 text-on-surface" type="text" value="80">
+</div>
+<button class="p-2 text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-sm">delete</span></button>
+</div>
+</div>
+<button class="w-full mt-sm py-2 rounded-lg border border-dashed border-outline-variant text-button text-on-surface-variant hover:border-primary/50 hover:text-primary transition-all flex justify-center items-center gap-xs">
+<span class="material-symbols-outlined text-sm">add</span> Add Data Point
+                    </button>
+</section>
+<!-- Quick Style Section -->
+<section>
+<h3 class="text-button font-bold text-primary mb-sm">Quick Style</h3>
+<div class="space-y-md">
+<div class="space-y-xs">
+<span class="text-[11px] text-on-surface-variant uppercase tracking-wider font-label-mono">Primary Color</span>
+<div class="flex gap-2">
+<button class="w-8 h-8 rounded-lg bg-primary border-2 border-white shadow-sm ring-2 ring-primary/20"></button>
+<button class="w-8 h-8 rounded-lg bg-[#3b82f6] hover:scale-105 transition-transform"></button>
+<button class="w-8 h-8 rounded-lg bg-[#06b6d4] hover:scale-105 transition-transform"></button>
+<button class="w-8 h-8 rounded-lg bg-[#10b981] hover:scale-105 transition-transform"></button>
+<button class="w-8 h-8 rounded-lg bg-[#f59e0b] hover:scale-105 transition-transform"></button>
+<button class="w-8 h-8 rounded-lg bg-[#ef4444] hover:scale-105 transition-transform"></button>
+</div>
+</div>
+<div class="space-y-xs">
+<span class="text-[11px] text-on-surface-variant uppercase tracking-wider font-label-mono">Grid &amp; Axes</span>
+<div class="grid grid-cols-4 gap-2">
+<button class="p-2 rounded bg-primary/10 border border-primary text-primary"><span class="material-symbols-outlined">grid_on</span></button>
+<button class="p-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant"><span class="material-symbols-outlined">grid_off</span></button>
+<button class="p-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant"><span class="material-symbols-outlined">border_left</span></button>
+<button class="p-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant"><span class="material-symbols-outlined">border_bottom</span></button>
+</div>
+</div>
+<div class="space-y-xs">
+<span class="text-[11px] text-on-surface-variant uppercase tracking-wider font-label-mono">Theme</span>
+<div class="flex gap-3 flex-wrap pb-2">
+<button class="w-8 h-8 rounded-full border-2 border-primary bg-background shadow-sm"></button>
+<button class="w-8 h-8 rounded-full border border-outline-variant bg-[#131b2e]"></button>
+<button class="w-8 h-8 rounded-full border border-outline-variant bg-[#001f26]"></button>
+<button class="w-8 h-8 rounded-full border border-outline-variant bg-[#283044]"></button>
+</div>
+</div>
+<div class="pt-sm space-y-md">
+<div class="flex items-center justify-between"><span class="text-button text-on-surface">Legend Position</span>
+<select class="bg-surface-container-lowest border border-outline-variant rounded px-2 py-1 text-xs text-on-surface focus:border-primary outline-none">
+<option>Top</option>
+<option>Bottom</option>
+<option>Left</option>
+<option>Right</option>
+</select></div>
+<div class="flex items-center justify-between">
+<span class="text-button text-on-surface">Show Grid Lines</span>
+<div class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox">
+<div class="w-9 h-5 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</aside>
+</main>
+<!-- Background Glow Elements -->
+<div class="fixed inset-0 pointer-events-none z-[-1] overflow-hidden opacity-20">
+<div class="absolute top-[-10%] right-[-5%] w-[40vw] h-[40vw] rounded-full bg-primary/20 blur-[120px]"></div>
+<div class="absolute bottom-[-10%] left-[-5%] w-[30vw] h-[30vw] rounded-full bg-secondary/10 blur-[100px]"></div>
+</div>
+<script>
+  const sidebar = document.querySelector('aside.w-\\[360px\\].bg-surface-container-low');
+  const btn = document.getElementById('sidebar-collapse-btn');
+  const icon = btn.querySelector('.material-symbols-outlined');
+  const content = sidebar.querySelectorAll(':scope > div:not(#sidebar-collapse-btn)');
+
+  btn.addEventListener('click', () => {
+    const isCollapsed = sidebar.classList.contains('w-[40px]');
+    
+    if (isCollapsed) {
+      sidebar.classList.remove('w-[40px]');
+      sidebar.classList.add('w-[360px]');
+      icon.textContent = 'chevron_right';
+      content.forEach(el => el.classList.remove('hidden'));
+    } else {
+      sidebar.classList.remove('w-[360px]');
+      sidebar.classList.add('w-[40px]');
+      icon.textContent = 'chevron_left';
+      content.forEach(el => el.classList.add('hidden'));
+    }
+  });
+</script>
+</body></html>
