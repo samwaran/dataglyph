@@ -128,6 +128,145 @@ export function generateSmoothAreaPath(
   return `${smoothPath} L ${endX} ${bottomY} L ${startX} ${bottomY} Z`;
 }
 
+// Generate SVG path for a closed band strictly between topCoords and bottomCoords
+// (properly reverses bottomCoords so smooth curves never twist or self-intersect)
+export function generateBandPath(
+  topCoords: SVGCoords[],
+  bottomCoords: SVGCoords[],
+  smooth = true
+): string {
+  if (topCoords.length === 0 || bottomCoords.length === 0) return '';
+  const forwardPath = smooth ? generateSmoothLinePath(topCoords) : generateLinePath(topCoords);
+  const reversedBottom = bottomCoords.slice().reverse();
+  const reverseSegment = (smooth ? generateSmoothLinePath(reversedBottom) : generateLinePath(reversedBottom)).replace(/^M\s+/, 'L ');
+  return `${forwardPath} ${reverseSegment} Z`;
+}
+
+// Compute nice numeric ticks and bounds for either vertical Y or horizontal X axes
+export function computeNumericScale(
+  rawValues: number[],
+  options?: { forceZero?: boolean; tickCount?: number }
+): { min: number; max: number; ticks: number[] } {
+  const forceZero = options?.forceZero ?? false;
+  const tickCount = options?.tickCount ?? 6;
+  const finiteValues = rawValues.filter((v) => typeof v === 'number' && Number.isFinite(v));
+
+  if (finiteValues.length === 0) {
+    return { min: 0, max: 100, ticks: [0, 20, 40, 60, 80, 100] };
+  }
+
+  let rawMin = Math.min(...finiteValues);
+  let rawMax = Math.max(...finiteValues);
+
+  if (forceZero) {
+    rawMin = Math.min(0, rawMin);
+    rawMax = Math.max(0, rawMax);
+  }
+
+  if (rawMin === rawMax) {
+    rawMin = forceZero ? 0 : rawMin - 10;
+    rawMax = rawMax === 0 ? 10 : rawMax + Math.max(10, Math.abs(rawMax) * 0.2);
+  }
+
+  const diff = rawMax - rawMin;
+  let min = forceZero && rawMin >= 0 ? 0 : rawMin - diff * 0.1;
+  let max = forceZero && rawMax <= 0 ? 0 : rawMax + diff * 0.1;
+
+  if (min < 0 && rawMin >= 0) {
+    min = 0;
+  }
+
+  const range = max - min;
+  const roughStep = range / Math.max(1, tickCount - 1);
+  const magnitude = Math.pow(10, Math.floor(Math.log10(Math.max(roughStep, 1e-9))));
+  const normalized = roughStep / magnitude;
+
+  let niceStep = magnitude;
+  if (normalized <= 1) niceStep = 1 * magnitude;
+  else if (normalized <= 2) niceStep = 2 * magnitude;
+  else if (normalized <= 2.5) niceStep = 2.5 * magnitude;
+  else if (normalized <= 5) niceStep = 5 * magnitude;
+  else niceStep = 10 * magnitude;
+
+  const niceMin = Math.floor(min / niceStep) * niceStep;
+  const niceMax = Math.ceil(max / niceStep) * niceStep;
+
+  const ticks: number[] = [];
+  const steps = Math.min(12, Math.max(2, Math.round((niceMax - niceMin) / niceStep)));
+  for (let i = 0; i <= steps; i++) {
+    const val = niceMin + i * niceStep;
+    ticks.push(Number(val.toFixed(4)));
+  }
+
+  return { min: niceMin, max: niceMax, ticks };
+}
+
+export function formatCompactNumber(val: number): string {
+  if (!Number.isFinite(val)) return '0';
+  const abs = Math.abs(val);
+  if (abs >= 1_000_000_000) return `${(val / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}B`;
+  if (abs >= 1_000_000) return `${(val / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (abs >= 10_000) return `${(val / 1_000).toFixed(1).replace(/\.0$/, '')}k`;
+  if (Number.isInteger(val)) return val.toString();
+  return Number(val.toFixed(2)).toString();
+}
+
+export function formatValueWithUnits(
+  val: number,
+  format?: { prefix?: string; suffix?: string; decimals?: 'auto' | 0 | 1 | 2 },
+  options?: { compact?: boolean }
+): string {
+  if (!Number.isFinite(val)) return '0';
+  const prefix = format?.prefix ?? '';
+  const suffix = format?.suffix ?? '';
+  const decimals = format?.decimals ?? 'auto';
+  const isNeg = val < 0;
+  const abs = Math.abs(val);
+
+  let core: string;
+  if (options?.compact && decimals === 'auto' && abs >= 10_000) {
+    core = formatCompactNumber(abs);
+  } else if (decimals === 'auto') {
+    core = formatCompactNumber(abs);
+  } else {
+    core = abs.toFixed(decimals);
+  }
+
+  return `${isNeg ? '-' : ''}${prefix}${core}${suffix}`;
+}
+
+// Compute luminance of a hex color to check dark/light backgrounds
+export function isDarkHex(hex: string): boolean {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 3 && clean.length !== 6) return true;
+  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+  const r = parseInt(full.slice(0, 2), 16) / 255;
+  const g = parseInt(full.slice(2, 4), 16) / 255;
+  const b = parseInt(full.slice(4, 6), 16) / 255;
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminance < 0.52;
+}
+
+// Darken overly bright accent colors (like #66FCF1) when rendered as text on light surfaces
+export function getReadableAccentColor(hex: string, isDarkSurface: boolean): string {
+  if (isDarkSurface) return hex;
+  const lightSurfaceMap: Record<string, string> = {
+    '#66FCF1': '#0f766e',
+    '#66fcf1': '#0f766e',
+    '#d0bcff': '#6d28d9',
+    '#4cd7f6': '#0369a1',
+    '#4ae176': '#15803d',
+    '#f59e0b': '#b45309',
+    '#3b82f6': '#1d4ed8',
+    '#ef4444': '#b91c1c',
+    '#a78bfa': '#6d28d9',
+    '#34d399': '#047857',
+    '#fb7185': '#be123c',
+  };
+  if (lightSurfaceMap[hex]) return lightSurfaceMap[hex];
+  return isDarkHex(hex) ? hex : '#0f172a';
+}
+
 // Predefined palette choices & mappings
 export const PRIMARY_PALETTES = [
   { name: 'Elegant Teal', value: '#66FCF1', glow: 'rgba(102,252,241,0.7)', secondary: '#45A29E' },
@@ -139,10 +278,20 @@ export const PRIMARY_PALETTES = [
   { name: 'Laser Pink/Red', value: '#ef4444', glow: 'rgba(239,68,68,0.7)', secondary: '#dc2626' },
 ];
 
+export const SERIES_DEFAULT_COLORS = [
+  '#66FCF1',
+  '#a78bfa',
+  '#3b82f6',
+  '#f59e0b',
+  '#34d399',
+  '#fb7185',
+];
+
 export const THEME_PRESETS = [
   { name: 'Elegant Dark', value: '#0B0C10', labelColor: '#C5C6C7', panelBg: '#1F2833', gridColor: 'rgba(102,252,241,0.06)' },
   { name: 'Deep Obsidian', value: '#0b1326', labelColor: '#dae2fd', panelBg: '#171f33', gridColor: 'rgba(255,255,255,0.06)' },
   { name: 'Pitch Black', value: '#060e20', labelColor: '#cbc3d7', panelBg: '#131b2e', gridColor: 'rgba(255,255,255,0.04)' },
-  { name: 'Stark Light', value: '#faf8ff', labelColor: '#131b2e', panelBg: '#eaedff', gridColor: 'rgba(0,0,0,0.06)' },
+  { name: 'Stark Light', value: '#ffffff', labelColor: '#131b2e', panelBg: '#eaedff', gridColor: 'rgba(0,0,0,0.06)' },
   { name: 'Cool Slate', value: '#222a3d', labelColor: '#dae2fd', panelBg: '#2d3449', gridColor: 'rgba(255,255,255,0.08)' }
 ];
+
